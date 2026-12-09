@@ -17,3 +17,8 @@ cd client/native && cmake -S . -B build && cmake --build build && build/test_cor
 
 Wire format lives in `server1/src/protocol.rs` and `client/native/include/x4mp/protocol.hpp`
 (keep in sync; FlatBuffers is the planned replacement).
+
+End-to-end (relay + 2 bots, Linux): `cargo build --release -p x4mp-relay` in `server1/`, then
+`client/native/tools/e2e.sh server1/target/release/x4mp-relay build/x4mp_bot`.
+Game-thread usage: `NetWorker::pushLocalState()` each sample, `popEvent()` per frame into per-ship
+`InterpolationBuffer`s, sample at `serverNowMs()`. The Windows (Winsock) path is written but not compiled here.

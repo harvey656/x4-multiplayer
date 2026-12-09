@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdio>
 #include <thread>
+#include "x4mp/clock_sync.hpp"
 #include "x4mp/interpolation.hpp"
 #include "x4mp/spsc_ring.hpp"
 
@@ -57,4 +58,17 @@ static void interp() {
     assert(near(std::fabs(r[3]), 1.f));
 }
 
-int main() { ring(); codec(); interp(); std::puts("all native tests passed"); }
+static void clockSync() {
+    ClockSync c;
+    double u = c.update(1000, 5000);                 // offset -4000
+    assert(u == 1000 && near(c.serverNow(5000), 1000, 1e-6f));
+    c.update(1100, 5200);                            // delayed packet: sample -4100 < est, barely moves
+    assert(c.serverNow(5200) > 1190);
+    c.update(1300, 5200);                            // fast packet: snap up
+    assert(near(c.serverNow(5200), 1300, 1e-6f));
+    ClockSync w; w.update(4294967290u, 100);         // u32 wrap
+    double after = w.update(10, 120);                // server clock wrapped
+    assert(after > 4294967296.0 && near(float(after - 4294967296.0), 10.f));
+}
+
+int main() { ring(); codec(); interp(); clockSync(); std::puts("all native tests passed"); }

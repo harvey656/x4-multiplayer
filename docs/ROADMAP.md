@@ -8,7 +8,7 @@ Invariant: a ship UUID is owned by exactly one of Server 1 / Server 2 at any ins
 ## Phase 1 – single-sector puppet sync
 - [x] Relay: sector instancing, AOI, validation, snapshots (`server1`)
 - [x] Client core: SPSC queues, codec, interpolation (`client/native`)
-- [ ] Network worker thread (UDP socket + clock-offset estimate) feeding the rings
+- [x] Network worker thread (UDP, handshake, keepalive, clock sync) + headless bot + `tools/e2e.sh`
 - [ ] X4Native/proxy DLL: sample local ship 6-DOF, spawn/move inert remote ships
 - [ ] Inert single-sector galaxy (no `jobs.xml`/`god.xml`, silenced factionlogic MD), SETA/pause lockout
 - Goal: two players in Argon Prime at 20 Hz, smooth interpolation

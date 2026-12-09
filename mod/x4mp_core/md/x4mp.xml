@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UNTESTED. Lua raises ui events ("x4mp", "spawn"|"despawn") which this MD turns into inert proxy ships.
+     Per-frame movement is NOT done in MD (too slow); see docs/X4_INTEGRATION.md item 4. -->
+<mdscript name="X4MP" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:noNamespaceSchemaLocation="md.xsd">
+  <cues>
+    <cue name="X4MP_Init" instantiate="false">
+      <conditions><event_game_started/></conditions>
+      <actions>
+        <set_value name="md.X4MP.Proxies" exact="table[]"/>
+      </actions>
+      <cues>
+        <cue name="X4MP_Spawn" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'x4mp'" control="'spawn'"/>
+          </conditions>
+          <actions>
+            <!-- event.param = [netId, macro, sectorId, x, y, z] ; create_ship attrs to be verified in-game -->
+            <do_if value="not md.X4MP.Proxies.{event.param.{1}}?">
+              <create_ship name="$ship" macro="event.param.{2}" sector="event.param.{3}" owner="faction.neutral">
+                <position x="event.param.{4}" y="event.param.{5}" z="event.param.{6}"/>
+                <safepos/>
+              </create_ship>
+              <set_value name="md.X4MP.Proxies.{event.param.{1}}" exact="$ship"/>
+            </do_if>
+          </actions>
+        </cue>
+        <cue name="X4MP_Despawn" instantiate="true">
+          <conditions>
+            <event_ui_triggered screen="'x4mp'" control="'despawn'"/>
+          </conditions>
+          <actions>
+            <do_if value="md.X4MP.Proxies.{event.param}?">
+              <destroy_object object="md.X4MP.Proxies.{event.param}" explosion="false" />
+              <remove_value name="md.X4MP.Proxies.{event.param}"/>
+            </do_if>
+          </actions>
+        </cue>
+      </cues>
+    </cue>
+  </cues>
+</mdscript>

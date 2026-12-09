@@ -1,0 +1,13 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --manifest-path server1/Cargo.toml
+      - run: cargo build --release --manifest-path server1/Cargo.toml
+      - run: cmake -S client/native -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
+      - run: build/test_core
+      - run: client/native/tools/e2e.sh server1/target/release/x4mp-relay build/x4mp_bot
+      - run: python3 client/native/tools/plugin_e2e.py server1/target/release/x4mp-relay build/x4mp_plugin.so

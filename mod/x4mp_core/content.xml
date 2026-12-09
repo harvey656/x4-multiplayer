@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 1 skeleton. Inert-mode galaxy + MD/Lua bridge are TODO; see docs/ROADMAP.md. -->
+<!-- UNTESTED against a real X4 install. See docs/X4_INTEGRATION.md for the verification checklist. -->
 <content id="x4mp_core" name="X4 Multiplayer (core)" author="x4mp" version="0.1"
-         date="2026-12-09" save="0" description="Rendering/input terminal for the X4MP relay.">
+         date="2026-12-09" save="0" sync="false" enabled="1"
+         description="Rendering/input terminal for the X4MP relay. Disables vanilla NPC simulation.">
   <dependency version="700"/>
 </content>

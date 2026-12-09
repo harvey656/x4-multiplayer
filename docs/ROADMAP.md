@@ -9,8 +9,9 @@ Invariant: a ship UUID is owned by exactly one of Server 1 / Server 2 at any ins
 - [x] Relay: sector instancing, AOI, validation, snapshots (`server1`)
 - [x] Client core: SPSC queues, codec, interpolation (`client/native`)
 - [x] Network worker thread (UDP, handshake, keepalive, clock sync) + headless bot + `tools/e2e.sh`
-- [ ] X4Native/proxy DLL: sample local ship 6-DOF, spawn/move inert remote ships
-- [ ] Inert single-sector galaxy (no `jobs.xml`/`god.xml`, silenced factionlogic MD), SETA/pause lockout
+- [x] Plugin C ABI (`client/native/plugin`) + `Session` glue, tested via ctypes (`tools/plugin_e2e.py`)
+- [ ] In-game: sampling, proxy movement, DLL loading — see `docs/X4_INTEGRATION.md`
+- [~] Inert mode diffs (`mod/x4mp_core/libraries`) written, untested; single-sector galaxy + pause/SETA lockout TODO
 - Goal: two players in Argon Prime at 20 Hz, smooth interpolation
 - Needs a real X4 install to verify the DLL hook; the exported-function names in the design
   (GetComponentPosition, SetVelocity, …) must be confirmed against the actual API.

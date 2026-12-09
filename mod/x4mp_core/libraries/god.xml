@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inert mode: no dynamic station/ship building. UNTESTED; paths must be checked against unpacked libraries/god.xml. -->
+<diff>
+  <remove sel="/god/stations/station"/>
+  <remove sel="/god/products/product"/>
+</diff>

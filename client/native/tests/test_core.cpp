@@ -1,9 +1,12 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <string>
 #include <thread>
+#include <vector>
 #include "x4mp/clock_sync.hpp"
 #include "x4mp/interpolation.hpp"
+#include "x4mp/session.hpp"
 #include "x4mp/spsc_ring.hpp"
 
 using namespace x4mp;
@@ -71,4 +74,42 @@ static void clockSync() {
     assert(after > 4294967296.0 && near(float(after - 4294967296.0), 10.f));
 }
 
-int main() { ring(); codec(); interp(); clockSync(); std::puts("all native tests passed"); }
+struct FakeNet {
+    NetState st = NetState::Connected; bool clk = true; double now = 0;
+    std::deque<InEvent> in; std::vector<Transform> sent;
+    NetState state() const { return st; }
+    bool pushLocalState(const Transform& t) { sent.push_back(t); return true; }
+    std::optional<InEvent> popEvent() { if (in.empty()) return std::nullopt; auto e = in.front(); in.pop_front(); return e; }
+    bool clockValid() const { return clk; }
+    double serverNowMs() const { return now; }
+};
+struct RecApi : IGameApi {
+    std::vector<std::string> log; Transform moved{};
+    bool getLocalShip(Transform& t) override { t.pos = {1, 2, 3}; return true; }
+    void spawnRemote(uint32_t id, const Transform&) override { log.push_back("spawn" + std::to_string(id)); }
+    void moveRemote(uint32_t, const Transform& t) override { log.push_back("move"); moved = t; }
+    void despawnRemote(uint32_t id) override { log.push_back("despawn" + std::to_string(id)); }
+};
+
+static void session() {
+    FakeNet n; RecApi a; Session<FakeNet> s(n, a);
+    InEvent e; e.type = InEvent::Spawn; e.netId = 5; e.serverMs = 1000; e.tf.pos = {0, 0, 0}; e.tf.vel = {1000, 0, 0};
+    n.in.push_back(e);
+    e.type = InEvent::Update; e.serverMs = 1050; e.tf.pos = {50, 0, 0}; n.in.push_back(e);
+    n.now = 1125;  // render time 1025
+    s.tick(100);
+    assert(n.sent.size() == 1 && n.sent[0].pos[0] == 1.f);
+    assert(a.log.size() == 2 && a.log[0] == "spawn5" && a.log[1] == "move" && near(a.moved.pos[0], 25.f, 0.5f));
+    s.tick(110); assert(n.sent.size() == 1);   // rate limited to 20 Hz
+    s.tick(160); assert(n.sent.size() == 2);
+    n.clk = false; a.log.clear(); s.tick(300); assert(a.log.empty());  // no moves before clock sync
+    n.clk = true;
+    InEvent d; d.type = InEvent::Despawn; d.netId = 5; n.in.push_back(d); n.in.push_back(d);
+    s.tick(400); assert(s.remoteCount() == 0 && a.log.back() == "despawn5");
+    int cnt = 0; for (auto& l : a.log) cnt += l == "despawn5"; assert(cnt == 1);
+    FakeNet n2; RecApi a2; Session<FakeNet> s2(n2, a2);   // update for unseen id spawns lazily
+    InEvent u; u.type = InEvent::Update; u.netId = 9; u.serverMs = 1; n2.in.push_back(u); s2.tick(0);
+    assert(a2.log[0] == "spawn9");
+}
+
+int main() { session(); ring(); codec(); interp(); clockSync(); std::puts("all native tests passed"); }

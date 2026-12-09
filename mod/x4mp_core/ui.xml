@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UNTESTED addon manifest; layout to be checked against another extension that ships Lua. -->
+<addon name="X4MP" version="0.1" date="2026-12-09" save="0">
+  <file name="ui/x4mp/x4mp_bridge.lua"/>
+</addon>
